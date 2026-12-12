@@ -1621,6 +1621,7 @@ function render(data) {
           <div><span>Penggunaan</span><span>${esc(c.usage)}</span></div>
           <div><span>Jenis strategi</span><span>${esc(c.strategy_type)}</span></div>
           <div><span>Integrasi ATLAS</span><span>${esc(c.atlas_integration)}</span></div>
+          <div><span>Adaptasi ATLAS</span><span>${esc((c.adaptation && c.adaptation.path) || "—")} · ${esc((c.adaptation && c.adaptation.status) || "—")} · kompilasi: ${esc((c.adaptation && c.adaptation.compile && c.adaptation.compile.status) || "—")} · backtest: ${esc((c.adaptation && c.adaptation.backtest && c.adaptation.backtest.status) || "—")}</span></div>
         </div>
         <p class="small"><b>Alasan keputusan:</b> ${esc(c.decision_reason)}</p>
         <p class="small"><b>Risk flags:</b> grid=${esc(risks.grid)} · martingale=${esc(risks.martingale)} · recovery=${esc(risks.recovery)} · averaging=${esc(risks.averaging)} · lot_cap=${esc(risks.lot_cap)} · SL_ignorable=${esc(risks.stop_loss_ignorable)}</p>

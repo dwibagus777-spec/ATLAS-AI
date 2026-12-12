@@ -263,7 +263,7 @@ jaminan read-only (AST + proxy), serta Strategy Lab: pemindaian EA,
   JavaScript halaman, dan katalog riset (validasi lisensi/risiko, penolakan
   tanpa bukti backtest untuk status "tested", dan endpoint read-only `/api/lab/research`).
 
-Hasil saat pengerjaan: **88 tes lolos**.
+Hasil saat pengerjaan: **97 tes lolos**.
 
 ---
 
@@ -342,13 +342,15 @@ atlas/dashboard.py         HTTP loopback + halaman/API (termasuk /lab dan /lab/r
 atlas/strategy_lab.py      inspeksi EA/aturan, validasi, parser laporan, status blokir
 atlas/backtest_runner.py   runner terisolasi, log file, SQLite, PID, laporan unik
 atlas/research_catalog.py  baca/validasi katalog riset read-only (tanpa order)
-tests/                     88 tes unit/integrasi
+tests/                     97 tes unit/integrasi
 tests/test_strategy_lab.py 12 tes modul Strategy Lab + parser/validasi
 tests/test_dashboard_lab.py 3 tes dashboard Strategy Lab
 tests/test_research_catalog.py tes katalog riset, penolakan lisensi/risiko, API read-only
+tests/test_kestrel_adaptation.py 9 tes regresi adaptasi Kestrel (closed-bar, lot min, guard, cap)
 tests/test_backtest_runner.py tes runner/parser/PID/cleanup/storage
 tests/test_safety_static.py tes safety statis EA/manifest/order/grid
 experts/ATLAS_EMA_Trend_Pullback_v0.mq5 + .rules.json  EA risiko source + manifest (belum .ex5)
+experts/ATLAS_KestrelEmaCross_v0.mq5 + .rules.json + .LICENSE  adaptasi Kestrel riset (belum .ex5)
 research/strategy_catalog.json + .md  katalog audit repo open-source (read-only, diabaikan upstream clones)
 research/upstream/         clone dangkal kandidat riset (diabaikan Git, tidak bagian runtime)
 .mt5-tester/               runtime isolasi runner (opsional, diabaikan Git)
@@ -412,7 +414,7 @@ cache. Folder `skills/` yang ada sebelumnya dibiarkan utuh.
   menebak metrik), dan menolak pembatalan tanpa job. Modul ini tidak membuka
   terminal, memulai proses, memanggil order, atau menyimpan kredensial.
 - Tes: 12 tes modul + 3 tes dashboard + tes runner (blokir/PID/cleanup/parser/storage) +
-  tes safety statis + 12 tes katalog riset; total 88 tes lolos.
+  tes safety statis + 9 tes regresi adaptasi Kestrel; total 97 tes lolos.
 
 ### 14.3 Cara membuka
 
@@ -460,12 +462,13 @@ terminal utama/login/data folder dan jangan memakai EA grid eksternal.
 
 ### 14.5 Validasi dan hasil
 
-- 88 tes lolos, termasuk pemindaian EA, manifest lengkap/tidak lengkap,
+- 97 tes lolos, termasuk pemindaian EA, manifest lengkap/tidak lengkap,
   validasi konfigurasi, runner terisolasi/block sebelum `Popen`, blokir job
   ganda, pembatalan hanya PID aplikasi, parser laporan HTML yang tidak menebak
   metrik, tes safety statis (guard tester/manifest/tanpa grid), katalog riset
   (lisensi/risiko, penolakan status "tested" tanpa bukti, endpoint read-only),
-  roundtrip SQLite tanpa kredensial, dan sintaks JavaScript halaman.
+  9 tes regresi adaptasi Kestrel (closed-bar, skip lot minimum, guard tester,
+  cap 0,5%), roundtrip SQLite tanpa kredensial, dan sintaks JavaScript halaman.
 - Uji dashboard/status: `/lab` 200; `/api/lab` `runner_enabled=true` tetapi
   `runner_ready=false` dengan alasan isolasi/kompilasi/launch saat ini;
   `/api/lab/run` 409 tanpa `Popen` (mis. `EA_NOT_COMPILED`,
@@ -500,9 +503,8 @@ terminal utama/login/data folder dan jangan memakai EA grid eksternal.
   `live_enabled` selalu false; tidak ada tombol order, tidak ada integrasi ke
   monitor, dan tidak ada jalur order dari dashboard/modul katalog.
 - Keputusan: `kestrelquant/mt5-ea-framework` = accept sebagai basis adaptasi
-  riset (status audited; belum adaptasi/kompilasi/uji), dengan temuan F1-F4
-  (trigger shift 0, lot minimal melewati risiko, tanpa guard tester, default
-  risiko 1%). `geraked/metatrader5` = reject (grid/martingale/recovery/
+  riset (status adapted; adaptasi ATLAS ada, belum dikompilasi/dijalankan),
+  dengan temuan F1-F4 yang diperbaiki di adaptasi. `geraked/metatrader5` = reject (grid/martingale/recovery/
   averaging, volume multiplier, max level 20, SL/TP bisa diabaikan, 56 biner
   `.ex5`).
 - Klaim lisensi: MIT keduanya, diverifikasi dari berkas `LICENSE` pada commit
@@ -511,7 +513,23 @@ terminal utama/login/data folder dan jangan memakai EA grid eksternal.
 - Clone kandidat hanya di `research/upstream/` (depth 1, tanpa eksekusi kode/
   build/submodule) dan diabaikan Git. Kode eksternal tidak disalin ke runtime
   ATLAS, tidak dipasang di live, dan tidak dijalankan.
-- Status tetap "audited" untuk keduanya; tidak ada "adapted/compiled/tested"
-  karena belum ada adaptasi, kompilasi `.ex5`, atau laporan Strategy Tester.
-  Tidak ada backtest MT5 baru dari kandidat ini; blocker isolasi/kompilasi/
-  launch tetap sama seperti bagian 14.5.
+- Status kandidat: kestrelquant = **adapted** (adaptasi ATLAS ada, belum
+  dikompilasi/dijalankan); geraked/metatrader5 = **audited** dan reject.
+  Tidak ada kandidat berstatus "compiled" atau "tested".
+- Adaptasi ATLAS: `experts/ATLAS_KestrelEmaCross_v0.mq5` +
+  `.rules.json` + `.LICENSE`. Perbaikan: F1 closed-bar (shift 1/2, indeks 0
+  tidak dipakai), F2 lot minimum dilewati tanpa bulat naik (`SKIP_BELOW_MIN_LOT`),
+  F3 guard `#property tester_only` + `MQLInfoInteger(MQL_TESTER)`, F4 cap
+  0,5% di kode dan manifest (`RISK_CAP_PERCENT`, `InpRiskPercent > cap` ditolak).
+  SL 2xATR dan TP 2R eksplisit; satu posisi per simbol+magic; tanpa grid/
+  martingale/recovery/averaging/tambahan posisi.
+- Tes: 9 tes regresi baru (statis MQL5 + model Python) dan total 97 lolos.
+  Ini **bukan** bukti kompilasi atau backtest MQL5; MQL5 belum dieksekusi.
+- Kompilasi: `not_verified` (lingkungan terisolasi tidak ada; MetaEditor
+  /compile menuntut sumber di dalam data folder terminal yang tidak boleh
+  disentuh). Backtest: `not_run` (runner belum siap). Tidak ada `.ex5` dan
+  tidak ada laporan.
+- Katalog memuat blok `atlas_adaptation` dengan path, fix, tes, compile,
+  backtest, dan `ready_for_tester=false`; `/lab/research` menampilkan status
+  tersebut. Kode eksternal tidak disalin ke runtime; adaptasi hanya file EA
+  terpisah dengan lisensi/atribusi MIT.

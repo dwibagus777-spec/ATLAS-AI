@@ -120,17 +120,47 @@
         },
         "tests_run": "hanya pembaca kode/statis lokal; tidak ada eksekusi kode eksternal, kompilasi MQL5, atau backtest"
       },
-      "status": "audited",
+      "status": "adapted",
       "decision": "accept",
-      "decision_reason": "Lingkungan dan kerangka risikonya layak dijadikan referensi adaptasi, tetapi F1-F4 harus diperbaiki sebelum adaptasi; tidak dipakai apa-adanya untuk live.",
+      "decision_reason": "Adaptasi ATLAS dibuat dengan perbaikan F1-F4; status adaptasi adapted, kompilasi belum diverifikasi, dan backtest belum dijalankan. Tidak dipakai untuk live.",
       "usage": "research_adaptation_only",
-      "atlas_integration": "belum diadaptasi ke experts/; bukan EA aktif; tidak ada jalur live",
+      "atlas_integration": "adaptasi ATLAS ada di experts/ATLAS_KestrelEmaCross_v0.mq5 + .rules.json + .LICENSE; belum dikompilasi/dijalankan; tidak ada jalur live",
+      "atlas_adaptation": {
+        "path": "experts/ATLAS_KestrelEmaCross_v0.mq5",
+        "rules_manifest": "experts/ATLAS_KestrelEmaCross_v0.rules.json",
+        "license_file": "experts/ATLAS_KestrelEmaCross_v0.LICENSE",
+        "status": "adapted",
+        "upstream_commit": "90a2e398151053dca54c09ae29740af39b05b0ae",
+        "fixes": {
+          "F1_closed_bar": "EmaSignal memakai shift 1 dan shift 2; indeks 0 (bar berjalan) tidak dipakai.",
+          "F2_min_lot_skip": "LotByRisk membulatkan ke bawah; bila hasil < lot minimum, kembalikan 0 dengan SKIP_BELOW_MIN_LOT (tanpa bulat naik).",
+          "F3_tester_guard": "#property tester_only dan OnInit menolak kecuali MQLInfoInteger(MQL_TESTER) == 1.",
+          "F4_risk_cap": "RISK_CAP_PERCENT 0.5; OnInit menolak InpRiskPercent > 0.5; LotByRisk memverifikasi ulang risiko akhir."
+        },
+        "tests": {
+          "python_suite": "97 passed, 6 subtests setelah 9 tes regresi adaptasi",
+          "mql5_execution": "not_run",
+          "note": "Tes statis MQL5 + model Python; bukan eksekusi MQL5."
+        },
+        "compile": {
+          "status": "not_verified",
+          "reason": "Tidak ada lingkungan kompilasi/tester terisolasi; MetaEditor /compile menuntut sumber di dalam data folder terminal, dan data folder terminal utama tidak boleh disentuh."
+        },
+        "backtest": {
+          "status": "not_run",
+          "reason": "Runner belum siap: isolasi terminal, jalur launch, dan .ex5 belum terverifikasi."
+        },
+        "ready_for_tester": false,
+        "blockers": [
+          "kompilasi .ex5 belum terverifikasi",
+          "backtest Strategy Tester belum dijalankan",
+          "verifikasi jalur launch terminal terisolasi"
+        ]
+      },
       "blockers": [
-        "perbaiki trigger closed-bar (shift 1 vs 2)",
-        "lewati transaksi bila lotMin melebihi anggaran risiko",
-        "tambahkan guard MQL_TESTER dan #property tester_only",
-        "set default risiko maksimum 0.5%",
-        "kompilasi dan backtest di Strategy Tester terisolasi"
+        "kompilasi .ex5 belum terverifikasi",
+        "backtest Strategy Tester belum dijalankan",
+        "verifikasi jalur launch terminal terisolasi"
       ]
     },
     {

@@ -14,7 +14,7 @@ koneksi order ATLAS.
 
 | Repositori | Lisensi | Status | Keputusan | Alasan singkat |
 |---|---|---|---|---|
-| kestrelquant/mt5-ea-framework | MIT | audited | **accept untuk adaptasi riset** (bukan dipakai apa adanya) | Kerangka risiko jelas, tetapi ada bug closed-bar, lot minimal yang melampaui risiko, tanpa guard tester, default risiko 1%. |
+| kestrelquant/mt5-ea-framework | MIT | adapted (adaptasi ATLAS) | **accept untuk adaptasi riset** (bukan dipakai apa adanya) | Kerangka risiko jelas, tetapi ada bug closed-bar, lot minimal yang melampaui risiko, tanpa guard tester, default risiko 1%; adaptasi ATLAS memperbaiki F1-F4. |
 | geraked/metatrader5 | MIT | audited | **reject** | Semua EA memuat grid/martingale/recovery/averaging, volume multiplier, max level 20, SL/TP yang bisa diabaikan, plus 56 biner .ex5. |
 
 Keputusan "accept" berarti boleh menjadi **basais adaptasi riset**, bukan
@@ -54,12 +54,16 @@ strategi tervalidasi, bukan janji profit, dan bukan siap live.
 - Risiko yang diperiksa: grid=false, martingale=false, recovery=false,
   averaging=false, hedging tak terbatas=false, lot cap=true, SL/TP ada,
   jaringan=false, kredensial=false, unduhan binario=false.
-- Batasan: hanya hipotesis; belum diadaptasi, belum dikompilasi, belum
-  di-backtest. Klaim profit di README tidak dipakai sebagai bukti.
-- Kewajiban lisensi jika dipakai/teradaptasi: pertahankan notice hak cipta dan
-  teks permission MIT pada salinan/adaptasi yang material.
-- Bloker sebelum uji: perbaiki F1-F4, tambah guard tester, kompilasi, lalu
-  backtest di Strategy Tester terisolasi dengan biaya transaksi nyata.
+- Batasan sumber: upstream masih memuat F1-F4; adaptasi di bawah adalah yang memperbaikinya.
+- Adaptasi ATLAS: `experts/ATLAS_KestrelEmaCross_v0.mq5` + `.rules.json` + `.LICENSE` (MIT; hak cipta upstream dan adaptasi dipertahankan).
+  - F1: `EmaSignal` memakai shift 1/2; indeks 0 (bar berjalan) tidak dipakai.
+  - F2: `LotByRisk` membulatkan ke bawah; bila hasil < lot minimum, kembalikan 0 dan log `SKIP_BELOW_MIN_LOT` (tanpa bulat naik).
+  - F3: `#property tester_only` dan `OnInit` menolak kecuali `MQLInfoInteger(MQL_TESTER) == 1`.
+  - F4: `RISK_CAP_PERCENT` 0,5; `OnInit` menolak `InpRiskPercent > 0,5`; verifikasi ulang risiko akhir.
+  - SL 2xATR dan TP 2R eksplisit; satu posisi per simbol+magic; tanpa grid/martingale/recovery/averaging/tambahan posisi.
+- Status adaptasi: **adapted**. Tes: 9 regresi (statis MQL5 + model Python), total 97 lolos. MQL5 belum dieksekusi.
+- Kompilasi: `not_verified` (tanpa lingkungan terisolasi; MetaEditor /compile menuntut sumber di data folder terminal yang tidak boleh disentuh). Backtest: `not_run` (runner belum siap). Tidak ada `.ex5`/laporan.
+- Kewajiban lisensi: pertahankan notice hak cipta dan teks permission MIT pada salinan/adaptasi yang material.
 
 ## Kandidat 2 — geraked/metatrader5
 

@@ -1,0 +1,47 @@
+{
+  "name": "ATLAS Kestrel EMA Cross v0 — Research Only",
+  "version": "1.00",
+  "kind": "research_adaptation",
+  "source": {
+    "upstream_repo": "https://github.com/kestrelquant/mt5-ea-framework",
+    "upstream_commit": "90a2e398151053dca54c09ae29740af39b05b0ae",
+    "license": "MIT",
+    "license_file": "ATLAS_KestrelEmaCross_v0.LICENSE",
+    "attribution": "Adaptation of kestrelquant/mt5-ea-framework (MIT); upstream copyright retained."
+  },
+  "disclaimer": "Hipotesis eksperimen untuk riset Strategy Tester; bukan strategi tervalidasi, bukan janji profit, dan bukan hasil live. Hasil backtest historis bukan jaminan hasil live.",
+  "entry": "Sinyal dievaluasi sekali saat candle baru dan hanya memakai candle yang sudah tertutup: EMA cepat vs lambat pada bar shift 1 (terakhir tertutup) dan shift 2 (sebelumnya). Long bila EMA cepat > lambat di shift 1 dan EMA lambat >= cepat di shift 2; short kebalikan. Indeks 0 (bar berjalan) tidak dipakai.",
+  "exit": "Stop loss dan take profit eksplisit dipasang pada entry dan dieksekusi broker/Strategy Tester. Posisi ditutup oleh SL/TP/broker; EA tidak menambah posisi, tidak average, dan tidak membuka posisi baru saat posisi masih terbuka. Tidak ada exit berbasis sinyal berlawanan.",
+  "stop_loss": "2,0 x ATR14 pada bar terakhir yang tertutup (shift 1) dari harga entry (long: entry - 2*ATR; short: entry + 2*ATR).",
+  "take_profit": "2 x jarak risiko awal dari entry (long: entry + 4*ATR; short: entry - 4*ATR), dengan risiko awal 2*ATR.",
+  "position_size": "Risiko maksimum 0,5% equity saat order dibuka; OnInit menolak input > 0,5% dan <= 0. Volume = floor(risiko / (SL / tick size * tick value) / volume step) * volume step. Jika hasil < lot minimum, transaksi dilewati dan dicatat (tanpa bulat naik). Volume lalu dibatasi maksimum EA/simbol, dan risiko akhir diverifikasi ulang agar tidak melebihi 0,5%.",
+  "transaction_costs": "Strategy Tester memakai spread, komisi, swap, dan slippage dari simbol/setting tester; EA tidak menambah biaya sendiri. Hasil bergantung pada model tick, data historis, dan setting broker/tester.",
+  "repeat_position_rule": "Satu posisi maksimum per simbol untuk magic EA ini; tanpa penambahan posisi berulang, averaging, atau recovery. Sinyal berlawanan tidak membuka posisi baru saat posisi terbuka.",
+  "magic": 20261212,
+  "inputs": {
+    "InpFastEMA": {"type": "int", "default": 20, "min": 2, "max": 100000},
+    "InpSlowEMA": {"type": "int", "default": 50, "min": 3, "max": 100000},
+    "InpAtrPeriod": {"type": "int", "default": 14, "min": 2, "max": 100000},
+    "InpTimeframe": {"type": "int", "default": 16385, "min": 0, "max": 100000},
+    "InpRiskPercent": {"type": "double", "default": 0.5, "min": 0.0001, "max": 0.5},
+    "InpAtrSlMult": {"type": "double", "default": 2.0, "min": 0.0001, "max": 1000},
+    "InpRewardRisk": {"type": "double", "default": 2.0, "min": 0.0001, "max": 1000},
+    "InpMaxLot": {"type": "double", "default": 5.0, "min": 0.01, "max": 1000},
+    "InpMagic": {"type": "int", "default": 20261212, "min": 0, "max": 2147483647},
+    "InpTradeComment": {"type": "string", "default": "ATLAS_KestrelEmaCross_v0", "max": 64}
+  },
+  "tester": {
+    "default_symbol": "EURUSDm",
+    "default_timeframe": "H1",
+    "default_model": 4,
+    "default_deposit": 100,
+    "default_currency": "USD",
+    "forward_split": 0.3333333333
+  },
+  "adaptation_status": {
+    "status": "adapted",
+    "compile": "not_verified",
+    "backtest": "not_run",
+    "tests": "Python static + model regresi; MQL5 belum dieksekusi"
+  }
+}

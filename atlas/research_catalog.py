@@ -210,6 +210,7 @@ def _candidate_summary(candidate: dict[str, Any]) -> dict[str, Any]:
             key: risks.get(key) for key in BLOCKING_RISK_KEYS + ("lot_cap", "stop_loss_ignorable")
         },
         "atlas_integration": candidate["atlas_integration"],
+        "adaptation": candidate.get("atlas_adaptation"),
     }
 
 
