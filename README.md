@@ -562,8 +562,8 @@ Hasil skrining (detail di `research/ai_strategy_survey.md` dan metadata di
 - **15 ditolak** untuk adaptasi: FinRL-Trading dan MT5-PY-AI-Tbot (jalankan order
   langsung/risiko tidak sesuai), KAISBHIR (EA order + setup.bat, tanpa SL/TP di
   jalur ONNX), XAUUSD_AIRoom (tanpa lisensi, live/multi-agent), Geraked
-  (grid/martingale/recovery/averaging), dua repo GPL-3.0, dan enam repo tanpa
-  lisensi.
+  (grid/martingale/recovery/averaging), dua repo GPL-3.0, dan sembilan repo
+  tanpa lisensi (termasuk XAUUSD_AIRoom).
 - **1 reference-only**: Lean (platform backtest luas, terlalu berat untuk prototipe ringan).
 - **1 adaptasi existing**: kestrelquant (adaptasi ATLAS F1-F4 sudah ada).
 - **6 ditemukan tapi tidak dipilih**: TensorTrade, TradeMaster, HFTFramework,
