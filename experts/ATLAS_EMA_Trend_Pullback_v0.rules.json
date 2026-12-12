@@ -1,0 +1,31 @@
+{
+  "name": "ATLAS EMA Trend Pullback v0 — Research Only",
+  "version": "1.00",
+  "kind": "research_baseline",
+  "disclaimer": "Hipotesis eksperimen; bukan strategi tervalidasi dan bukan janji profit. Hasil backtest historis bukan jaminan hasil live.",
+  "entry": "Long pada candle tertutup: EMA20 > EMA50, low candle <= EMA20, close candle > EMA20, RSI 14 antara 50 dan 70. Short kebalikan: EMA20 < EMA50, high candle >= EMA20, close candle < EMA20, RSI 14 antara 30 dan 50. Sinyal dievaluasi sekali saat candle baru memakai data candle shift 1 yang sudah tertutup.",
+  "exit": "Stop loss dan take profit dipasang pada entry dan dieksekusi broker/Strategy Tester. Sinyal berlawanan pada candle tertutup menutup posisi; pada evaluasi yang sama, jika kondisi berlawanan terpenuhi dan belum ada posisi, posisi berlawanan dapat dibuka. Tidak ada averaging, martingale, grid, recovery, atau penambahan posisi.",
+  "stop_loss": "1,5 x ATR14 dari harga entry (long: entry - 1.5*ATR; short: entry + 1.5*ATR).",
+  "take_profit": "2 x jarak risiko awal dari entry (long: entry + 3*ATR; short: entry - 3*ATR), dengan risiko awal 1.5*ATR.",
+  "position_size": "Risiko maksimum 0,5% equity saat order dibuka. Volume = risiko / (jarak SL / tick size * tick value), dibulatkan ke bawah sesuai volume step simbol. Jika volume minimum melebihi batas risiko, transaksi dilewati dan alasan dicatat. Volume maksimum broker membatasi volume; risiko tetap <= 0,5%.",
+  "transaction_costs": "Strategy Tester memakai spread, komisi, swap, dan slippage dari simbol/setting tester; EA tidak menambah biaya sendiri. Hasil bergantung pada model tick, data historis, dan setting broker/tester.",
+  "repeat_position_rule": "Satu posisi maksimum per simbol untuk magic EA ini; tanpa posisi berulang/grid/recovery. Sinyal berlawanan menutup posisi dan dapat membuka posisi berlawanan pada bar yang sama; tidak ada tambahan posisi.",
+  "magic": 1094860101,
+  "inputs": {
+    "InpFastEMA": {"type": "int", "default": 20, "min": 2, "max": 100000},
+    "InpSlowEMA": {"type": "int", "default": 50, "min": 3, "max": 100000},
+    "InpRSIPeriod": {"type": "int", "default": 14, "min": 2, "max": 100000},
+    "InpATRPeriod": {"type": "int", "default": 14, "min": 2, "max": 100000},
+    "InpRiskPercent": {"type": "double", "default": 0.5, "min": 0.0001, "max": 0.5},
+    "InpSL_ATR_Mult": {"type": "double", "default": 1.5, "min": 0.0001, "max": 1000},
+    "InpTP_Risk_Mult": {"type": "double", "default": 2.0, "min": 0.0001, "max": 1000}
+  },
+  "tester": {
+    "default_symbol": "EURUSDm",
+    "default_timeframe": "H1",
+    "default_model": 4,
+    "default_deposit": 100,
+    "default_currency": "USD",
+    "forward_split": 0.3333333333
+  }
+}

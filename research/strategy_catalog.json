@@ -1,0 +1,254 @@
+{
+  "catalog_version": "1.0",
+  "audited_at": "2026-12-12",
+  "auditor": "Hermes local audit (read-only; no third-party code executed)",
+  "policy": {
+    "max_candidates": 3,
+    "clone_depth": 1,
+    "execution": "tidak menjalankan kode eksternal, installer, build, notebook, atau submodule",
+    "license_rule": "tolak bila lisensi tidak jelas; pertahankan berkas lisensi dan kewajiban atribusi",
+    "risk_rule": "tolak grid/martingale/recovery/averaging tanpa batas, lot tanpa cap, atau SL/TP yang bisa diabaikan",
+    "claim_rule": "klaim profit di README/gambar/bintang/tweet bukan bukti; hanya data reproduksibel",
+    "status_taxonomy": ["found", "audited", "adapted", "compiled", "tested"]
+  },
+  "candidates": [
+    {
+      "id": "kestrelquant-mt5-ea-framework",
+      "name": "mt5-ea-framework",
+      "owner": "kestrelquant",
+      "url": "https://github.com/kestrelquant/mt5-ea-framework",
+      "default_branch": "main",
+      "commit_sha": "90a2e398151053dca54c09ae29740af39b05b0ae",
+      "commit_subject": "Add .gitattributes to fix MQL5 language detection on GitHub",
+      "audited_at": "2026-12-12",
+      "license": {
+        "id": "MIT",
+        "spdx": "MIT",
+        "file": "LICENSE",
+        "copyright": "Copyright (c) 2026 kestrelquant",
+        "obligations": [
+          "pertahankan notice hak cipta dan teks permission MIT pada salinan/adaptasi yang material",
+          "tidak ada pertanggungjawaban apa pun dari penulis"
+        ]
+      },
+      "languages": ["MQL5", "Python"],
+      "dependencies": "MQL5 standar (Trade/Trade.mqh, Trade/SymbolInfo.mqh); Python stdlib hanya untuk pemeriksaan statis CI, tanpa requirements.txt",
+      "strategy_type": "framework strategi entry yang bisa ditukar atas satu mesin risiko",
+      "strategies": [
+        "EMA cross (fast/slow)",
+        "Donchian breakout (period 20)",
+        "RSI mean-reversion (oversold 30 / overbought 70)"
+      ],
+      "instruments_timeframes": [
+        "EURUSD H1 (preset EmaCross)",
+        "XAUUSD H4 (preset Breakout)",
+        "GBPUSD M15 (preset RsiReversion)",
+        "default H1"
+      ],
+      "rules": {
+        "entry": "EMA cross pada bar; Donchian close di luar channel N bar sebelum bar sinyal; RSI reversion saat closed bar membalik melewati 30/70. EA mengevaluasi di bar baru.",
+        "exit": "SL dan TP dipasang pada order; trailing ATR hanya menguntungkan (buang: SL dinaikkan, SL penurun diturunkan) dan tidak melonggarkan.",
+        "stop_loss": "SL = ATR * InpAtrMultSL (default 2.0) dari harga entry.",
+        "take_profit": "TP = entry +/-(slDistance * InpRewardRiskRatio) (default 2R).",
+        "position_sizing": "Risiko % equity; lot = risk / (SL distance / tick size * tick value), dibulatkan ke bawah menurut volume step, dibatasi InpMaxLot dan volume maksimum simbol."
+      },
+      "audit": {
+        "findings": [
+          {
+            "id": "F1",
+            "severity": "high",
+            "title": "EMA cross memakai bar yang masih berjalan (shift 0)",
+            "evidence": "Include/EntrySignals.mqh lines 100-101: kondisi memakai fast[0]/slow[0] (bar berjalan) dan fast[1]/slow[1] (bar terakhir tertutup). Meski OnTick hanya mengevaluasi di bar baru, nilai shift 0 belum final.",
+            "impact": "Bisa melanggar aturan closed-bar-only dan menghasilkan sinyal yang berubah intra-bar.",
+            "required_fix": "pakai shift 1 vs shift 2, atau evaluasi hanya setelah bar ditutup"
+          },
+          {
+            "id": "F2",
+            "severity": "high",
+            "title": "Lot minimum bisa melampaui batas risiko",
+            "evidence": "Include/RiskManager.mqh lines 55-56: lot di-floor lalu MathMax(lotMin, MathMin(lotMax, lot)). Jika lot dari risiko < lotMin, EA membuka lotMin dan risiko nyata melebihi InpRiskPercent; tidak ada skip.",
+            "impact": "Batas risiko 0.5% tidak dijamin untuk simbol dengan lotMin tinggi.",
+            "required_fix": "lewati transaksi bila lotMin > anggaran risiko, seperti aturan ATLAS"
+          },
+          {
+            "id": "F3",
+            "severity": "medium",
+            "title": "Tidak ada guard MQL_TESTER",
+            "evidence": "Source/MultiStrategyEA.mq5 tidak memiliki MQLInfoInteger(MQL_TESTER) atau #property tester_only; EA dapat dipasang di chart live/demo.",
+            "impact": "Perlu guard tambahan sebelum dipakai di Strategy Tester atau chart mana pun.",
+            "required_fix": "tambahkan guard tester dan #property tester_only pada adaptasi"
+          },
+          {
+            "id": "F4",
+            "severity": "medium",
+            "title": "Default risiko 1.0% melebihi cap ATLAS 0.5%",
+            "evidence": "Source/MultiStrategyEA.mq5 line 32: input double InpRiskPercent = 1.0.",
+            "impact": "Default tidak sesuai batas risiko ATLAS meski input bisa diubah.",
+            "required_fix": "default maksimum 0.5 dan validasi input"
+          },
+          {
+            "id": "F5",
+            "severity": "low",
+            "title": "CI hanya pemeriksaan statis, bukan kompilasi/uji",
+            "evidence": ".github/workflows/ci.yml dan scripts/check_mql5_structure.py; dokumentasi repo sendiri menyatakan tidak ada compiler headless.",
+            "impact": "Tidak ada bukti kompilasi atau backtest.",
+            "required_fix": "kompilasi di MetaEditor dan jalankan Strategy Tester terisolasi sebelum disebut siap"
+          },
+          {
+            "id": "F6",
+            "severity": "info",
+            "title": "Risiko struktural lainnya",
+            "evidence": "Tidak ada grid/martingale/recovery/averaging; trailing hanya mengencangkan; satu posisi per simbol+magic; SL/TP terpasang pada order; tidak ada WebRequest/UrlFetch/login/kredensial/binario di repo.",
+            "impact": "Batasan risiko dan exit cukup jelas, tetapi tetap hipotesis.",
+            "required_fix": "validasi ulang setelah adaptasi dan backtest dengan biaya transaksi"
+          }
+        ],
+        "risks_checked": {
+          "grid": false,
+          "martingale": false,
+          "recovery": false,
+          "averaging": false,
+          "hedging_unlimited": false,
+          "lot_cap": true,
+          "stop_loss_present": true,
+          "stop_loss_ignorable": false,
+          "take_profit_ignorable": false,
+          "take_profit_present": true,
+          "network_calls": false,
+          "credentials": false,
+          "binary_download": false
+        },
+        "tests_run": "hanya pembaca kode/statis lokal; tidak ada eksekusi kode eksternal, kompilasi MQL5, atau backtest"
+      },
+      "status": "audited",
+      "decision": "accept",
+      "decision_reason": "Lingkungan dan kerangka risikonya layak dijadikan referensi adaptasi, tetapi F1-F4 harus diperbaiki sebelum adaptasi; tidak dipakai apa-adanya untuk live.",
+      "usage": "research_adaptation_only",
+      "atlas_integration": "belum diadaptasi ke experts/; bukan EA aktif; tidak ada jalur live",
+      "blockers": [
+        "perbaiki trigger closed-bar (shift 1 vs 2)",
+        "lewati transaksi bila lotMin melebihi anggaran risiko",
+        "tambahkan guard MQL_TESTER dan #property tester_only",
+        "set default risiko maksimum 0.5%",
+        "kompilasi dan backtest di Strategy Tester terisolasi"
+      ]
+    },
+    {
+      "id": "geraked-metatrader5",
+      "name": "metatrader5",
+      "owner": "geraked",
+      "url": "https://github.com/geraked/metatrader5",
+      "default_branch": "master",
+      "commit_sha": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+      "commit_subject": "Update README.md",
+      "audited_at": "2026-12-12",
+      "license": {
+        "id": "MIT",
+        "spdx": "MIT",
+        "file": "LICENSE",
+        "copyright": "Copyright (c) 2023-2024 Geraked",
+        "obligations": [
+          "pertahankan notice hak cipta dan teks permission MIT pada salinan/adaptasi yang material",
+          "tidak ada pertanggungjawaban apa pun dari penulis"
+        ]
+      },
+      "languages": ["MQL5", "MQL4"],
+      "dependencies": "MQL5/MQL4 standar; Include/WinINet.mqh tersedia sebagai pustaka jaringan, tetapi tidak ada EA yang memanggilnya menurut grep",
+      "strategy_type": "kumpulan banyak EA scalping/momentum; beberapa dengan grid",
+      "strategies": [
+        "CEZLSMA (Chandelier Exit + ZLSMA, Heikin Ashi)",
+        "3MAF (three MAs + Williams Fractals)",
+        "BBRSI (Bollinger Bands + RSI)",
+        "DHLAOS (daily high/low + Andean Oscillator, scalping)",
+        "3MACD (triple MACD, scalping)",
+        "2MACDSTO (two MACDs + Stochastic)",
+        "2MAAOS (two MAs + Andean Oscillator)",
+        "AFAOSMD (Average Force + Andean Oscillator + MACD)",
+        "NWERSIASF (Nadaraya-Watson + RSI + ATR)",
+        "LRCUTB (linear regression candles + UT Bot)",
+        "COT1 (COT + Super Trend)",
+        "EATemplate/EATemplate2 (kerangka)"
+      ],
+      "instruments_timeframes": [
+        "beragam sesuai EA; README tidak menyetel satu instrumen/TF default"
+      ],
+      "rules": {
+        "entry": "bervariasi per EA; banyak memakai indikator oscilator/momentum pada scalping",
+        "exit": "bervariasi; beberapa EA punya input IgnoreSL/IgnoreTP default true, sehingga SL/TP bisa diabaikan",
+        "stop_loss": "bervariasi; ada input IgnoreSL pada beberapa EA",
+        "take_profit": "bervariasi; ada input IgnoreTP dan TPCoef",
+        "position_sizing": "grid dengan GridVolMult (1.1-1.3) dan GridMaxLvl (default 20) pada EA yang memakai grid; tidak ada cap global risiko yang dikonfirmasi"
+      },
+      "audit": {
+        "findings": [
+          {
+            "id": "G1",
+            "severity": "high",
+            "title": "Semua 15 file Experts .mq5 memuat kata kunci grid/martingale/recovery/averaging",
+            "evidence": "git grep menemukan 16 file (15 Experts + Include/EAUtils.mqh) dengan 198 hit; contoh Experts/2MAAOS.mq5 lines 50-54 dan 160-163 mendefinisikan Grid default true, GridVolMult 1.3, GridMaxLvl 20, dan memanggil CheckForGrid; Experts/BBRSI.mq5 lines 36-40 dan 128-133 pola sama dengan GridVolMult 1.1.",
+            "impact": "Kepadatan posisi dan volume bertambah berulang; risiko kumulatif tidak dibatasi cap risiko yang dikonfirmasi.",
+            "required_fix": "tidak diterima sebagai strategi; tolak adopsi"
+          },
+          {
+            "id": "G2",
+            "severity": "high",
+            "title": "SL/TP bisa diabaikan di beberapa EA",
+            "evidence": "Experts/2MAAOS.mq5 lines 44-45 (IgnoreSL=false, IgnoreTP=true); Experts/BBRSI.mq5 lines 30-31 (IgnoreSL=true, IgnoreTP=true). Exit bergantung pada input, bukan jaminan struktural.",
+            "impact": "Posisi bisa terbuka tanpa stop atau take profit yang diinginkan.",
+            "required_fix": "tidak diterima; tolak adopsi"
+          },
+          {
+            "id": "G3",
+            "severity": "high",
+            "title": "Repo membawa 56 biner .ex5 di Build/",
+            "evidence": "git ls-files Build berisi 56 file .ex5 (mis. Build/2MAAOS/2MAAOS-v1.4.ex5).",
+            "impact": "Biner tidak diaudit dan tidak boleh dijalankan/dipakai; sumber-sumbernya pun grid.",
+            "required_fix": "jangan jalankan atau salin biner; tolak adopsi"
+          },
+          {
+            "id": "G4",
+            "severity": "medium",
+            "title": "88 file Test dan 6 Script bercampur dengan EA produksi",
+            "evidence": "git ls-files: Test 88, Scripts 6, Include 10, Indicators 17, Experts 15, Build 56.",
+            "impact": "Sebagian berkas bukan strategi produksi; butuh pemisahan sebelum adaptasi.",
+            "required_fix": "tidak diterima; tolak adopsi"
+          },
+          {
+            "id": "G5",
+            "severity": "info",
+            "title": "Pustaka jaringan WinINet ada tetapi tidak dipakai EA",
+            "evidence": "Include/WinINet.mqh dan Scripts/WinINet_Test.mq5 ada; git grep untuk WebRequest/UrlFetch/HTTP tidak menemukan pemakaian di Experts/Include.",
+            "impact": "Kapasitas jaringan latent, bukan jalur aktif pada EA yang dibaca.",
+            "required_fix": "jangan gunakan; tolak adopsi"
+          }
+        ],
+        "risks_checked": {
+          "grid": true,
+          "martingale": true,
+          "recovery": true,
+          "averaging": true,
+          "hedging_unlimited": false,
+          "lot_cap": false,
+          "stop_loss_present": true,
+          "stop_loss_ignorable": true,
+          "take_profit_ignorable": true,
+          "network_calls": false,
+          "credentials": false,
+          "binary_download": true
+        },
+        "tests_run": "hanya pembaca kode/statis lokal dan grep pola; tidak ada eksekusi kode eksternal, kompilasi, atau backtest"
+      },
+      "status": "audited",
+      "decision": "reject",
+      "decision_reason": "Grid/martingale/recovery/averaging dengan volume multiplier dan max level 20, plus SL/TP yang bisa diabaikan, melanggar aturan risiko ATLAS. Lisensi MIT tidak menyelamatkan strategi ini.",
+      "usage": "none",
+      "atlas_integration": "tidak diadaptasi, tidak disalin ke experts/, tidak ada jalur live",
+      "blockers": [
+        "grid/martingale/recovery/averaging",
+        "SL/TP yang bisa diabaikan",
+        "biner .ex5 yang tidak diaudit",
+        "tidak ada cap risiko global yang dikonfirmasi"
+      ]
+    }
+  ]
+}

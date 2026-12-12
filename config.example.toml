@@ -1,0 +1,41 @@
+# ATLAS AI V1 - contoh konfigurasi (TANPA rahasia).
+# Salin nilai yang perlu diubah ke config.local.toml (file ini diabaikan Git).
+# ATLAS AI V1 terhubung ke terminal MetaTrader 5 yang SUDAH login.
+# Aplikasi ini TIDAK meminta kata sandi, token, atau nomor akun.
+
+[app]
+# "mt5" = data live dari terminal MetaTrader 5 (wajib demo)
+# "mock" = data sintetis untuk uji logika/dashboard; tidak boleh dipandang sebagai data live
+backend = "mt5"
+
+symbols = ["EURUSD", "GBPUSD", "USDJPY", "XAUUSD"]
+timeframes = ["M1", "M5", "M15", "M30", "H1", "H4", "D1"]
+
+refresh_seconds = 5
+analysis_bars = 500
+data_dir = "data"
+log_dir = "logs"
+
+[dashboard]
+host = "127.0.0.1"
+port = 8765
+
+[risk]
+# Batas eksperimen V1. Hanya untuk perhitungan/simulasi, bukan izin transaksi.
+risk_normal_pct = 0.5
+risk_selected_pct = 0.75
+total_open_risk_pct = 1.5
+daily_loss_limit_pct = 2.0
+drawdown_limit_pct = 8.0
+
+atr_period = 14
+atr_multiplier = 2.0
+ema_fast = 20
+ema_slow = 50
+rsi_period = 14
+
+[mt5]
+# Kosongkan untuk memakai terminal yang terpasang secara default.
+path = ""
+timeout_ms = 5000
+max_consecutive_errors = 3
