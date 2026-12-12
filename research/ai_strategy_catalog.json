@@ -1,0 +1,813 @@
+{
+  "schema_version": "1.0",
+  "generated_at": "2026-12-12T21:50:00Z",
+  "project": "ATLAS AI",
+  "scope": "Public AI/ML trading repository screening for ATLAS research-only backtest/demo use. No live order path, no integration into live execution.",
+  "constraints": {
+    "terminal": "Do not touch user's main terminal/account/data folder",
+    "orders": "No live/demo orders; no order API in Python/dashboard",
+    "hardware": "Windows 11, 8 GB RAM, light dependencies preferred",
+    "licenses": "Prefer MIT/Apache-2.0/BSD; reject GPL/no-license for adaptation",
+    "testing": "MT5 Strategy Tester only in isolated terminal; otherwise offline research with costs flagged incomplete"
+  },
+  "counts": {
+    "found": 28,
+    "cloned": 8,
+    "audited_code": 8,
+    "audited_readme_metadata": 2,
+    "audited_prior": 2,
+    "accepted_research_reference": 5,
+    "rejected": 15,
+    "reference_only": 1,
+    "adapted_existing": 1,
+    "found_not_selected": 6
+  },
+  "repos": [
+    {
+      "id": "finrl",
+      "repo": "AI4Finance-Foundation/FinRL",
+      "url": "https://github.com/AI4Finance-Foundation/FinRL",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": "d08e638dc7cafd374a631d48573ad354b37687ad",
+      "cloned": true,
+      "audit_scope": "code",
+      "audit_status": "audited",
+      "category": "AI/ML / reinforcement learning research",
+      "purpose": "Research library for reinforcement-learning and ML trading/portfolio experiments, with examples and backtesting utilities.",
+      "instruments_timeframe": "US equities/forex examples in research; not an MT5/exness-specific strategy.",
+      "dependencies": "Heavy: ray, stable-baselines3, torch/ML stack, broker APIs (Alpaca, ccxt), pandas/numpy in examples.",
+      "key_files": [
+        "README.md",
+        "finrl/",
+        "envs/",
+        "examples/"
+      ],
+      "risks": [
+        "Heavy dependencies for 8 GB RAM",
+        "Broker/API examples and credentials patterns",
+        "Not an MT5 Strategy Tester EA"
+      ],
+      "decision": "accept_research_reference",
+      "decision_reason": "Useful research reference for RL/ML experiments; core code has no direct order API. Not adapted because heavy and not MT5-native.",
+      "attribution": "MIT; retain copyright and permission notice.",
+      "not_adapted_reason": "Research reference only; no integration into ATLAS live path.",
+      "local_dir": "AI4Finance-Foundation-FinRL"
+    },
+    {
+      "id": "finrl-trading",
+      "repo": "AI4Finance-Foundation/FinRL-Trading",
+      "url": "https://github.com/AI4Finance-Foundation/FinRL-Trading",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "commit_sha": "4409abe925c904e570be78ebfb5e77ac3491dff8",
+      "cloned": true,
+      "audit_scope": "code",
+      "audit_status": "audited",
+      "category": "AI/ML + backtest + broker execution platform",
+      "purpose": "Full-stack stock-trading platform: data, strategy composition, bt backtesting, and Alpaca paper/live execution.",
+      "instruments_timeframe": "US equities; Alpaca broker, not MT5/Exness.",
+      "dependencies": "Heavy ML/data stack, bt, Alpaca SDK, pandas; deploy.sh downloads data and runs strategies.",
+      "key_files": [
+        "README.md",
+        "src/backtest/",
+        "src/trading/alpaca_manager.py",
+        "src/trading/trade_executor.py",
+        "deploy.sh"
+      ],
+      "risks": [
+        "Direct Alpaca market/limit order execution and cancellation",
+        "Live/paper credential path",
+        "deploy.sh automatic data download/execution",
+        "Heavy dependencies"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "Direct broker execution and automatic deploy/data-download scripts are outside the research-only, isolated MT5 constraints; not MT5/Exness.",
+      "attribution": "Apache-2.0; retain license/notice.",
+      "rejection_reason": "Direct execution path, credential/paper-live workflow, heavy stack, and automatic deployment do not match the isolated research-only scope.",
+      "local_dir": "AI4Finance-Foundation-FinRL-Trading"
+    },
+    {
+      "id": "mt5-py-ai-tbot",
+      "repo": "Anaswar-ash/MT5-PY-AI-Tbot",
+      "url": "https://github.com/Anaswar-ash/MT5-PY-AI-Tbot",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": "fb813ee9e9e141ee42d505cbdd2a5fc1a3da6af7",
+      "cloned": true,
+      "audit_scope": "code",
+      "audit_status": "audited",
+      "category": "MQL5/MT5 + ONNX Python connector",
+      "purpose": "Train ONNX price models in Python and deploy EAs that use ONNX Runtime inside MT5 for EURUSD.",
+      "instruments_timeframe": "EURUSD; MT5 charts/tester; Python training data.",
+      "dependencies": "pandas, scikit-learn, skl2onnx, onnxruntime, TensorFlow in training; MT5 ONNX runtime in EAs.",
+      "key_files": [
+        "separate_codes/Neural_Network_Trader_EA.mq5",
+        "separate_codes/Benchmark_Model_EA.mq5",
+        "requirements.txt"
+      ],
+      "risks": [
+        "Direct trade.Sell/trade.Buy orders in EAs",
+        "Fixed lot 0.1 with SL/TP 0 (no stop loss/take profit)",
+        "No risk cap/position limit",
+        "Bundled ONNX models and terminal data-folder instructions"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "Direct MT5 order path with fixed lots and zero SL/TP violates the risk and tester-isolation requirements; not adapted.",
+      "attribution": "MIT; retain copyright and permission notice.",
+      "rejection_reason": "Direct execution with fixed lot, no stop loss/take profit, and no risk cap; unsafe for ATLAS research baseline.",
+      "local_dir": "Anaswar-ash-MT5-PY-AI-Tbot"
+    },
+    {
+      "id": "kaisbhir-lstm",
+      "repo": "KAISBHIR/lstm-trend-strength-mt5",
+      "url": "https://github.com/KAISBHIR/lstm-trend-strength-mt5",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": "343b6070244308bb3e4b893ab29d95c86a19f275",
+      "cloned": true,
+      "audit_scope": "code",
+      "audit_status": "audited",
+      "category": "MQL5/MT5 + ONNX LSTM research pipeline",
+      "purpose": "Train an LSTM regression of smoothed ADX/trend strength in Python, export ONNX, and run it from MT5 EAs.",
+      "instruments_timeframe": "XAUUSD H1 examples; MT4/MT5 EAs; not a validated trading strategy.",
+      "dependencies": "TensorFlow/Keras, tf2onnx, pandas, scikit-learn; MQL5 ONNX runtime; setup.bat pip installs.",
+      "key_files": [
+        "LSTM-TF-XAU.mq5",
+        "LSTM_Trend_EA.mq5",
+        "train.py",
+        "setup.bat",
+        "README.md"
+      ],
+      "risks": [
+        "ONNX EA calls trade.Sell/trade.Buy without SL/TP at lines 128/138",
+        "setup.bat executes pip install and terminal-data-folder steps",
+        "No bundled trained ONNX model",
+        "MT4/MT5/EA mix; direct live attachment"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "Direct execution EA plus setup script and missing SL/TP in the ONNX path; not suitable for the isolated ATLAS baseline.",
+      "attribution": "MIT; retain copyright and permission notice.",
+      "rejection_reason": "Direct order EA, setup script, no bundled model, and missing stop loss in the ONNX EA; not reproduced/adapted.",
+      "local_dir": "KAISBHIR-lstm-trend-strength-mt5"
+    },
+    {
+      "id": "tradinggym",
+      "repo": "Yvictor/TradingGym",
+      "url": "https://github.com/Yvictor/TradingGym",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": "08bb534fd9ae067055ddca5164f0a579c96b2764",
+      "cloned": true,
+      "audit_scope": "code",
+      "audit_status": "audited",
+      "category": "AI/ML / RL research environment",
+      "purpose": "OpenAI-Gym-style RL training and backtesting toolkit for tick/OHLCV data; real-time trading is WIP.",
+      "instruments_timeframe": "Generic OHLCV/tick research; example SGX data; not MT5-specific.",
+      "dependencies": "pandas, numpy, matplotlib, h5py; legacy Python stack (2017-era).",
+      "key_files": [
+        "README.md",
+        "trading_env/",
+        "setup.py"
+      ],
+      "risks": [
+        "Legacy/old code and dependencies",
+        "No live trading path in current README (WIP)",
+        "Not MT5/tester native"
+      ],
+      "decision": "accept_research_reference",
+      "decision_reason": "Useful lightweight-style RL/backtest environment reference; no direct order path. Not adapted because legacy and not MT5-native.",
+      "attribution": "MIT; retain copyright and permission notice.",
+      "not_adapted_reason": "Research reference only; legacy and not integrated.",
+      "local_dir": "Yvictor-TradingGym"
+    },
+    {
+      "id": "torchtrade",
+      "repo": "TorchTrade/torchtrade",
+      "url": "https://github.com/TorchTrade/torchtrade",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": "cce1174294fed6b7e96f9031b0bf3c7ebdce8fa6",
+      "cloned": true,
+      "audit_scope": "code",
+      "audit_status": "audited",
+      "category": "AI/ML / RL research framework",
+      "purpose": "RL trading environments and training built on TorchRL/PyTorch.",
+      "instruments_timeframe": "Generic market/env research; not MT5-specific.",
+      "dependencies": "Very heavy: PyTorch/TorchRL and related ML dependencies; RAM/disk impact.",
+      "key_files": [
+        "README.md",
+        "torchtrade/",
+        "examples/"
+      ],
+      "risks": [
+        "Heavy ML stack",
+        "Research-only; no direct order path found",
+        "Not MT5/tester native"
+      ],
+      "decision": "accept_research_reference",
+      "decision_reason": "Reference for RL environment design; no order path. Not adapted due to heavy dependencies and scope.",
+      "attribution": "MIT; retain copyright and permission notice.",
+      "not_adapted_reason": "Research reference only; heavy stack, no integration.",
+      "local_dir": "TorchTrade-torchtrade"
+    },
+    {
+      "id": "qlearning-trading",
+      "repo": "ucaiado/QLearning_Trading",
+      "url": "https://github.com/ucaiado/QLearning_Trading",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "commit_sha": "b18eea5e6a1fc64bb56f683843bcadb841f97f91",
+      "cloned": true,
+      "audit_scope": "code",
+      "audit_status": "audited",
+      "category": "AI/ML / Q-learning research",
+      "purpose": "Q-learning trading research with notebooks/environments and experiments.",
+      "instruments_timeframe": "Generic market data research; not MT5-specific.",
+      "dependencies": "Python ML/notebook stack; moderate.",
+      "key_files": [
+        "README.md",
+        "*.ipynb",
+        "src/ or env/ (see tree)"
+      ],
+      "risks": [
+        "Notebook/research workflow",
+        "No direct order path found",
+        "Not MT5/tester native"
+      ],
+      "decision": "accept_research_reference",
+      "decision_reason": "Useful Q-learning reference; no order path. Not adapted because research/notebook-centric.",
+      "attribution": "Apache-2.0; retain license/notice.",
+      "not_adapted_reason": "Research reference only; no integration.",
+      "local_dir": "ucaiado-QLearning_Trading"
+    },
+    {
+      "id": "qstrader",
+      "repo": "mhallsmoore/qstrader",
+      "url": "https://github.com/mhallsmoore/qstrader",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": "4c59e1584e83fcc2be644b820f827c0dd1b45c02",
+      "cloned": true,
+      "audit_scope": "code",
+      "audit_status": "audited",
+      "category": "Backtesting / evaluation framework",
+      "purpose": "Modular schedule-driven backtesting framework for long-short equities/ETFs with realistic trading mechanics.",
+      "instruments_timeframe": "Equities/ETFs research; not FX/MT5.",
+      "dependencies": "Scientific Python stack; moderate/heavy depending on modules.",
+      "key_files": [
+        "README.md",
+        "qstrader/",
+        "tests/"
+      ],
+      "risks": [
+        "Not MT5/FX native",
+        "Research/backtest only; no order path found",
+        "Heavy optional dependencies"
+      ],
+      "decision": "accept_research_reference",
+      "decision_reason": "Useful backtesting harness/reference for evaluation design; no order path. Not adapted because equities-focused and not MT5-native.",
+      "attribution": "MIT; retain copyright and permission notice.",
+      "not_adapted_reason": "Research/reference only; no integration.",
+      "local_dir": "mhallsmoore-qstrader"
+    },
+    {
+      "id": "lean",
+      "repo": "QuantConnect/Lean",
+      "url": "https://github.com/QuantConnect/Lean",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "readme_metadata",
+      "audit_status": "audited_readme",
+      "category": "Backtesting / evaluation platform",
+      "purpose": "Broad, mature multi-asset backtesting/algorithmic trading platform.",
+      "instruments_timeframe": "Multi-asset platform; not an ATLAS-specific EA.",
+      "dependencies": "Large .NET platform; heavy build/runtime; not suitable for a light 8 GB prototype.",
+      "key_files": [
+        "README.md",
+        "src/",
+        "examples/"
+      ],
+      "risks": [
+        "Heavy platform/build",
+        "Not cloned or compiled in this task",
+        "Not selected for the light prototype"
+      ],
+      "decision": "reference_only",
+      "decision_reason": "Widely known backtesting platform; too heavy for the light offline prototype and not needed for the chosen ideas.",
+      "attribution": "Apache-2.0; retain license/notice.",
+      "not_adapted_reason": "Reference platform only; not cloned, built, or integrated."
+    },
+    {
+      "id": "xauusd-airoom",
+      "repo": "Elyounesinho/XAUUSD_AIRoom_Git",
+      "url": "https://github.com/Elyounesinho/XAUUSD_AIRoom_Git",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "readme_metadata",
+      "audit_status": "audited_readme",
+      "category": "Multi-agent MT5 / AI trading",
+      "purpose": "Multi-agent XAUUSD AI trading project described as live/execution-oriented.",
+      "instruments_timeframe": "XAUUSD MT5; described live/execution use.",
+      "dependencies": "Unknown; README describes external APIs and multi-agent execution.",
+      "key_files": [
+        "README.md (not cloned)"
+      ],
+      "risks": [
+        "No license",
+        "Direct/live multi-agent execution claims",
+        "External API/network dependencies",
+        "Unverifiable profit claims"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license and live/multi-agent execution claims; cannot be reused or safely reviewed under the constraints.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license and live/multi-agent execution orientation; rejected."
+    },
+    {
+      "id": "kestrelquant",
+      "repo": "kestrelquant/mt5-ea-framework",
+      "url": "https://github.com/kestrelquant/mt5-ea-framework",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": "90a2e398151053dca54c09ae29740af39b05b0ae",
+      "cloned": false,
+      "audit_scope": "prior_code_audit",
+      "audit_status": "audited_prior",
+      "category": "MQL5/MT5 EA framework",
+      "purpose": "MT5 EA framework with multi-strategy entry/risk utilities.",
+      "instruments_timeframe": "MT5 generic; not ATLAS-specific.",
+      "dependencies": "MQL5/MetaEditor; no Python heavy stack.",
+      "key_files": [
+        "Source/MultiStrategyEA.mq5",
+        "Include/RiskManager.mqh",
+        "Include/EntrySignals.mqh"
+      ],
+      "risks": [
+        "Prior findings: running-bar EMA, min-lot above risk, no tester guard, risk cap bypass",
+        "Framework patterns require hardening"
+      ],
+      "decision": "adapt_existing",
+      "decision_reason": "Previously audited and adapted as ATLAS_KestrelEmaCross_v0 with F1-F4 fixes; not re-cloned in this survey.",
+      "attribution": "MIT; retain copyright/permission notice and attribution.",
+      "adaptation_ref": "experts/ATLAS_KestrelEmaCross_v0.mq5 + .rules.json + .LICENSE",
+      "not_adapted_reason": "Already adapted earlier; no new integration."
+    },
+    {
+      "id": "geraked",
+      "repo": "geraked/metatrader5",
+      "url": "https://github.com/geraked/metatrader5",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": "d3eb29c382acf715727d5cd6a0414151e821fc2d",
+      "cloned": false,
+      "audit_scope": "prior_code_audit",
+      "audit_status": "audited_prior",
+      "category": "MQL5/MT5 EA collection",
+      "purpose": "Collection of MT5 EAs/indicators; includes grid/martingale/recovery strategies.",
+      "instruments_timeframe": "MT5 generic; multiple strategies.",
+      "dependencies": "MQL5/MetaEditor; many binaries (.ex5) and tests.",
+      "key_files": [
+        "Build/ (56 .ex5 binaries)",
+        "Test/ (88 tests)",
+        "EA sources"
+      ],
+      "risks": [
+        "Grid/martingale/recovery/averaging",
+        "Volume multiplier/max level 20",
+        "SL/TP ignorable in some EAs",
+        "Prebuilt binaries"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "Contains prohibited grid/martingale/recovery/averaging patterns and binaries; rejected.",
+      "attribution": "MIT; retain copyright/permission notice.",
+      "rejection_reason": "Prohibited grid/martingale/recovery/averaging, unbounded volume/level, and ignorable SL/TP; not adapted."
+    },
+    {
+      "id": "tensortrade",
+      "repo": "tensortrade-org/tensortrade",
+      "url": "https://github.com/tensortrade-org/tensortrade",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL framework",
+      "purpose": "RL/ML trading framework.",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Heavy ML/PyTorch stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "Heavy dependencies",
+        "Not selected for light prototype"
+      ],
+      "decision": "found_not_selected",
+      "decision_reason": "Apache-2.0 but heavy and not needed for the two light ideas; not cloned.",
+      "attribution": "Apache-2.0; retain license/notice if reused.",
+      "not_adapted_reason": "Not selected; heavy/not fitting."
+    },
+    {
+      "id": "trademaster",
+      "repo": "TradeMaster-NTU/TradeMaster",
+      "url": "https://github.com/TradeMaster-NTU/TradeMaster",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research platform",
+      "purpose": "RL trading research platform.",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Heavy ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "Heavy dependencies",
+        "Not selected for light prototype"
+      ],
+      "decision": "found_not_selected",
+      "decision_reason": "Apache-2.0 but heavy/not selected; not cloned.",
+      "attribution": "Apache-2.0; retain license/notice if reused.",
+      "not_adapted_reason": "Not selected; heavy/not fitting."
+    },
+    {
+      "id": "hftframework",
+      "repo": "javifalces/HFTFramework",
+      "url": "https://github.com/javifalces/HFTFramework",
+      "license": "Apache-2.0",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "Backtesting / high-frequency research",
+      "purpose": "High-frequency trading/backtest framework.",
+      "instruments_timeframe": "Generic/HFT; not MT5 FX-specific.",
+      "dependencies": "Heavy C++/Python stack; low-latency assumptions.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "Heavy/low-latency scope",
+        "Not selected for light prototype"
+      ],
+      "decision": "found_not_selected",
+      "decision_reason": "Apache-2.0 but heavy/HFT scope; not cloned.",
+      "attribution": "Apache-2.0; retain license/notice if reused.",
+      "not_adapted_reason": "Not selected; heavy/not fitting."
+    },
+    {
+      "id": "trading-gym-dimlebowski",
+      "repo": "thedimlebowski/Trading-Gym",
+      "url": "https://github.com/thedimlebowski/Trading-Gym",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research environment",
+      "purpose": "Trading RL environment (similar scope to TradingGym).",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Python ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "Overlaps with TradingGym",
+        "Not selected for light prototype"
+      ],
+      "decision": "found_not_selected",
+      "decision_reason": "MIT but overlaps with an already-cloned reference and is not needed; not cloned.",
+      "attribution": "MIT; retain copyright/permission notice if reused.",
+      "not_adapted_reason": "Not selected; overlap/not fitting."
+    },
+    {
+      "id": "deep-trading-agent",
+      "repo": "samre12/deep-trading-agent",
+      "url": "https://github.com/samre12/deep-trading-agent",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / deep learning research",
+      "purpose": "Deep-learning trading agent research.",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Heavy DL stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "Heavy dependencies",
+        "Not selected for light prototype"
+      ],
+      "decision": "found_not_selected",
+      "decision_reason": "MIT but heavy/not selected; not cloned.",
+      "attribution": "MIT; retain copyright/permission notice if reused.",
+      "not_adapted_reason": "Not selected; heavy/not fitting."
+    },
+    {
+      "id": "gym-trading-hackthemarket",
+      "repo": "hackthemarket/gym-trading",
+      "url": "https://github.com/hackthemarket/gym-trading",
+      "license": "MIT",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research environment",
+      "purpose": "Gym trading environment research.",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Python ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "Niche/old research",
+        "Not selected for light prototype"
+      ],
+      "decision": "found_not_selected",
+      "decision_reason": "MIT but niche/old and not needed; not cloned.",
+      "attribution": "MIT; retain copyright/permission notice if reused.",
+      "not_adapted_reason": "Not selected; niche/not fitting."
+    },
+    {
+      "id": "rltrader",
+      "repo": "notadamking/RLTrader",
+      "url": "https://github.com/notadamking/RLTrader",
+      "license": "GPL-3.0",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research",
+      "purpose": "RL trading research.",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Python/ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "GPL-3.0 copyleft",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "GPL-3.0 copyleft; not suitable for reuse/adaptation in ATLAS.",
+      "attribution": "GPL-3.0; no relicensing/adaptation.",
+      "rejection_reason": "GPL-3.0 copyleft; rejected for adaptation."
+    },
+    {
+      "id": "deep-reinforcement-stock-trading",
+      "repo": "Albert-Z-Guo/Deep-Reinforcement-Stock-Trading",
+      "url": "https://github.com/Albert-Z-Guo/Deep-Reinforcement-Stock-Trading",
+      "license": "GPL-3.0",
+      "license_file": "LICENSE",
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research",
+      "purpose": "Deep reinforcement learning stock trading research.",
+      "instruments_timeframe": "US equities; not MT5-specific.",
+      "dependencies": "Heavy ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "GPL-3.0 copyleft",
+        "Heavy dependencies",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "GPL-3.0 copyleft and heavy; rejected for adaptation.",
+      "attribution": "GPL-3.0; no relicensing/adaptation.",
+      "rejection_reason": "GPL-3.0 copyleft; rejected."
+    },
+    {
+      "id": "deep-trader",
+      "repo": "deependersingla/deep_trader",
+      "url": "https://github.com/deependersingla/deep_trader",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / deep learning research",
+      "purpose": "Deep-learning trading research.",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Heavy DL stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "No license",
+        "Heavy dependencies",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license; cannot be reused/adapted.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license; rejected."
+    },
+    {
+      "id": "crypto-rl",
+      "repo": "sadighian/crypto-rl",
+      "url": "https://github.com/sadighian/crypto-rl",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research",
+      "purpose": "Crypto RL research.",
+      "instruments_timeframe": "Crypto; not MT5/FX.",
+      "dependencies": "Python/ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "No license",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license; cannot be reused/adapted.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license; rejected."
+    },
+    {
+      "id": "a3c-trading",
+      "repo": "evgps/a3c_trading",
+      "url": "https://github.com/evgps/a3c_trading",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research",
+      "purpose": "A3C RL trading research.",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Python/ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "No license",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license; cannot be reused/adapted.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license; rejected."
+    },
+    {
+      "id": "rlquant",
+      "repo": "yuriak/RLQuant",
+      "url": "https://github.com/yuriak/RLQuant",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research",
+      "purpose": "RL quantitative trading research.",
+      "instruments_timeframe": "Generic; not MT5-specific.",
+      "dependencies": "Python/ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "No license",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license; cannot be reused/adapted.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license; rejected."
+    },
+    {
+      "id": "deep-rl-stock-trading",
+      "repo": "shenyichen105/Deep-Reinforcement-Learning-in-Stock-Trading",
+      "url": "https://github.com/shenyichen105/Deep-Reinforcement-Learning-in-Stock-Trading",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "AI/ML / RL research",
+      "purpose": "Deep RL stock trading research.",
+      "instruments_timeframe": "US equities; not MT5-specific.",
+      "dependencies": "Heavy ML stack.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "No license",
+        "Heavy dependencies",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license; cannot be reused/adapted.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license; rejected."
+    },
+    {
+      "id": "deriv-ai-mt5",
+      "repo": "MTM1979/deriv-ai-mt5",
+      "url": "https://github.com/MTM1979/deriv-ai-mt5",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "MQL5/MT5 + AI",
+      "purpose": "AI/MT5 trading project.",
+      "instruments_timeframe": "MT5/Deriv-related; not audited.",
+      "dependencies": "Unknown.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "No license",
+        "Unknown execution/dependencies",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license and unreviewed execution/dependencies; cannot be reused/adapted.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license; rejected."
+    },
+    {
+      "id": "quant-alpha-mt5-onnx",
+      "repo": "yole-shop-oficial/Quant-Alpha-MT5-ONNX",
+      "url": "https://github.com/yole-shop-oficial/Quant-Alpha-MT5-ONNX",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "MQL5/MT5 + ONNX",
+      "purpose": "ONNX/MT5 quant trading project.",
+      "instruments_timeframe": "MT5; not audited.",
+      "dependencies": "Unknown.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "No license",
+        "Unknown execution/dependencies",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license and unreviewed execution/dependencies; cannot be reused/adapted.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license; rejected."
+    },
+    {
+      "id": "ml-signal-trader-mt5",
+      "repo": "samikhan48/ML-Signal-Trader-MT5",
+      "url": "https://github.com/samikhan48/ML-Signal-Trader-MT5",
+      "license": null,
+      "license_file": null,
+      "commit_sha": null,
+      "cloned": false,
+      "audit_scope": "license_screening",
+      "audit_status": "found",
+      "category": "MQL5/MT5 + ML",
+      "purpose": "ML signal/MT5 trading project.",
+      "instruments_timeframe": "MT5; not audited.",
+      "dependencies": "Unknown.",
+      "key_files": [
+        "Not cloned"
+      ],
+      "risks": [
+        "No license",
+        "Unknown execution/dependencies",
+        "Not selected"
+      ],
+      "decision": "reject_for_adaptation",
+      "decision_reason": "No clear license and unreviewed execution/dependencies; cannot be reused/adapted.",
+      "attribution": "No license; no reuse permission.",
+      "rejection_reason": "No license; rejected."
+    }
+  ]
+}

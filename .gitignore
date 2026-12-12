@@ -20,3 +20,9 @@ reports/
 .pytest_cache/
 .coverage
 htmlcov/
+research/upstream_ai/
+research/ai_prototype/output/
+*.onnx
+*.pt
+*.keras
+*.h5

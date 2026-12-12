@@ -17,7 +17,7 @@ live/akun demo atau real.
 ## 1. Status dan batasan
 
 - Dibuat dan diuji di folder `C:\ATLAS AI`.
-- 76 tes unit/integrasi lolos (`.venv/Scripts/python.exe -m pytest -q`).
+- 106 tes unit/integrasi lolos (`.venv/Scripts/python.exe -m pytest -q`).
 - Strategy Lab / Backtest sekarang punya runner terisolasi, parser laporan HTML,
   penyimpanan SQLite, dan pembatalan PID. Namun mulai saat ini **tertanpa
   prasyarat isolasi/kompilasi/verifikasi launch**, sehingga tombol Mulai tidak
@@ -263,7 +263,7 @@ jaminan read-only (AST + proxy), serta Strategy Lab: pemindaian EA,
   JavaScript halaman, dan katalog riset (validasi lisensi/risiko, penolakan
   tanpa bukti backtest untuk status "tested", dan endpoint read-only `/api/lab/research`).
 
-Hasil saat pengerjaan: **97 tes lolos**.
+Hasil saat pengerjaan: **106 tes lolos** (termasuk 7 tes baru untuk katalog AI 28 repo, split kronologis, no-lookahead, no-test-leakage, pencatatan metadata/biaya, dan pemblokiran jalur order).
 
 ---
 
@@ -342,7 +342,11 @@ atlas/dashboard.py         HTTP loopback + halaman/API (termasuk /lab dan /lab/r
 atlas/strategy_lab.py      inspeksi EA/aturan, validasi, parser laporan, status blokir
 atlas/backtest_runner.py   runner terisolasi, log file, SQLite, PID, laporan unik
 atlas/research_catalog.py  baca/validasi katalog riset read-only (tanpa order)
-tests/                     97 tes unit/integrasi
+tests/                     106 tes unit/integrasi
+tests/test_ai_research.py   7 tes katalog AI 28 repo, split/no-lookahead/no-leakage/metadata/no order
+research/ai_strategy_catalog.json + .md  skriniring 28 repo AI/ML/MT5 (read-only, diabaikan upstream clones)
+research/ai_prototype/      prototipe riset offline (logistic vs EMA/no-trade; tanpa order) + output diabaikan Git
+pytest.ini                  batasi pytest ke tests/ (tidak mengklaim test repo upstream)
 tests/test_strategy_lab.py 12 tes modul Strategy Lab + parser/validasi
 tests/test_dashboard_lab.py 3 tes dashboard Strategy Lab
 tests/test_research_catalog.py tes katalog riset, penolakan lisensi/risiko, API read-only
@@ -414,7 +418,8 @@ cache. Folder `skills/` yang ada sebelumnya dibiarkan utuh.
   menebak metrik), dan menolak pembatalan tanpa job. Modul ini tidak membuka
   terminal, memulai proses, memanggil order, atau menyimpan kredensial.
 - Tes: 12 tes modul + 3 tes dashboard + tes runner (blokir/PID/cleanup/parser/storage) +
-  tes safety statis + 9 tes regresi adaptasi Kestrel; total 97 tes lolos.
+  tes safety statis + 9 tes regresi adaptasi Kestrel + 7 tes riset AI/prototipe;
+  total 106 tes lolos.
 
 ### 14.3 Cara membuka
 
@@ -462,13 +467,15 @@ terminal utama/login/data folder dan jangan memakai EA grid eksternal.
 
 ### 14.5 Validasi dan hasil
 
-- 97 tes lolos, termasuk pemindaian EA, manifest lengkap/tidak lengkap,
+- 106 tes lolos, termasuk pemindaian EA, manifest lengkap/tidak lengkap,
   validasi konfigurasi, runner terisolasi/block sebelum `Popen`, blokir job
   ganda, pembatalan hanya PID aplikasi, parser laporan HTML yang tidak menebak
   metrik, tes safety statis (guard tester/manifest/tanpa grid), katalog riset
   (lisensi/risiko, penolakan status "tested" tanpa bukti, endpoint read-only),
   9 tes regresi adaptasi Kestrel (closed-bar, skip lot minimum, guard tester,
-  cap 0,5%), roundtrip SQLite tanpa kredensial, dan sintaks JavaScript halaman.
+  cap 0,5%), 7 tes katalog AI/prototipe (28 repo, 8 clone, split kronologis,
+  no-lookahead, no test leakage, metadata biaya/order), roundtrip SQLite tanpa
+  kredensial, dan sintaks JavaScript halaman.
 - Uji dashboard/status: `/lab` 200; `/api/lab` `runner_enabled=true` tetapi
   `runner_ready=false` dengan alasan isolasi/kompilasi/launch saat ini;
   `/api/lab/run` 409 tanpa `Popen` (mis. `EA_NOT_COMPILED`,
@@ -523,7 +530,7 @@ terminal utama/login/data folder dan jangan memakai EA grid eksternal.
   0,5% di kode dan manifest (`RISK_CAP_PERCENT`, `InpRiskPercent > cap` ditolak).
   SL 2xATR dan TP 2R eksplisit; satu posisi per simbol+magic; tanpa grid/
   martingale/recovery/averaging/tambahan posisi.
-- Tes: 9 tes regresi baru (statis MQL5 + model Python) dan total 97 lolos.
+- Tes: 9 tes regresi baru (statis MQL5 + model Python) dan total 106 lolos.
   Ini **bukan** bukti kompilasi atau backtest MQL5; MQL5 belum dieksekusi.
 - Kompilasi: `not_verified` (lingkungan terisolasi tidak ada; MetaEditor
   /compile menuntut sumber di dalam data folder terminal yang tidak boleh
@@ -533,3 +540,70 @@ terminal utama/login/data folder dan jangan memakai EA grid eksternal.
   backtest, dan `ready_for_tester=false`; `/lab/research` menampilkan status
   tersebut. Kode eksternal tidak disalin ke runtime; adaptasi hanya file EA
   terpisah dengan lisensi/atribusi MIT.
+
+---
+
+## 15. Riset banyak repo AI/ML dan prototipe offline
+
+### 15.1 Cakupan dan keputusan
+
+Prompt ini diperluas dari dua kandidat MQL5 menjadi skrining banyak repo publik:
+FinRL/FinRL-Trading (RL/backtest/broker execution), Lean (platform backtest),
+MT5-PY-AI-Tbot (Python/ONNX + MT5), XAUUSD_AIRoom (multi-agent live MT5),
+kestrelquant/geraked (MQL5), serta kandidat RL/backtesting/quantum lain.
+
+Hasil skrining (detail di `research/ai_strategy_survey.md` dan metadata di
+`research/ai_strategy_catalog.json`):
+
+- **28 repo ditemukan**, **8 di-clone shallow** ke `research/upstream_ai/` (diabaikan Git).
+- **12 diaudit**: 8 audit kode, 2 audit README/metadata, 2 audit prior (Kestrel/Geraked).
+- **5 diterima sebagai rujukan riset**: FinRL, TradingGym, TorchTrade,
+  QLearning_Trading, qstrader.
+- **15 ditolak** untuk adaptasi: FinRL-Trading dan MT5-PY-AI-Tbot (jalankan order
+  langsung/risiko tidak sesuai), KAISBHIR (EA order + setup.bat, tanpa SL/TP di
+  jalur ONNX), XAUUSD_AIRoom (tanpa lisensi, live/multi-agent), Geraked
+  (grid/martingale/recovery/averaging), dua repo GPL-3.0, dan enam repo tanpa
+  lisensi.
+- **1 reference-only**: Lean (platform backtest luas, terlalu berat untuk prototipe ringan).
+- **1 adaptasi existing**: kestrelquant (adaptasi ATLAS F1-F4 sudah ada).
+- **6 ditemukan tapi tidak dipilih**: TensorTrade, TradeMaster, HFTFramework,
+  Trading-Gym (dimlebowski), deep-trading-agent, gym-trading — berat/tumpang
+  tindih/niche.
+
+Aturan: tidak menjalankan kode/installer/notebook/binary/submodule repo luar;
+hanya membaca dan mengkloning statis. GPL/ tanpa lisensi tidak diadaptasi.
+Kredensial, data terminal, log, database, `.ex5`, model, dan clone tidak diunggah
+ke repo publik. Bintang/README bukan bukti profit.
+
+### 15.2 Prototipe AI offline
+
+- `research/ai_prototype/prototype.py`: logistic regression (fitur return, jarak
+  EMA20/EMA50/ATR, RSI, ATR/harga) untuk target `close[i+1] > close[i]`, dibandingkan
+  dengan baseline EMA v0 long/flat dan benchmark no-trade.
+- Split kronologis 60/20/20; ambang dipilih pada validation; test disentuh sekali.
+- Fitur hanya memakai candle sampai `i`; target memakai `i+1`; scaler/fit hanya train.
+- Data: `data/atlas.sqlite3`, `EURUSDm M30`, 508 bar / 457 sampel (sekitar
+  2026-11-27 s/d 2026-12-11), bukan tiga tahun.
+- Hasil corak: akurasi test logistic 0.500; net return +0.0477% dengan 27 trade
+  dan max drawdown -0.59%; EMA v0 -0.8834% dengan 13 trade; no-trade 0%.
+  Ini **bukan** bukti keunggulan/keuntungan; sampel sangat pendek dan
+  spread/komisi/swap/slippage tidak ada (`result_complete=false`, `order_path=none`).
+- Bukan EA, tidak ada fungsi order, tidak ada MT5/live path, dan tidak menulis
+  database. Output JSON di `research/ai_prototype/output/` (diabaikan Git).
+- Cara menjalankan: lihat `research/ai_prototype/README.md`; contoh perintah
+  memakai `.venv/Scripts/python.exe research/ai_prototype/prototype.py ...`.
+
+### 15.3 Tes dan batas
+
+- `tests/test_ai_research.py` berisi 7 tes: konsistensi katalog/lisensi/keputusan,
+  split kronologis, no-lookahead, no test leakage, metadata biaya/limit tanpa
+  order, pemblokiran jalur order, dan ketracker clone/biner/runtime.
+- Seluruh suite: **106 tes lolos** (6 subtest) dengan
+  `.venv/Scripts/python.exe -m pytest -q`.
+- MQL5 **belum dikompilasi** dan MT5 Strategy Tester **belum dijalankan**; runner
+  masih terblokir tanpa terminal/data isolasi, `.ex5`, dan verifikasi launch.
+  Terminal utama, akun, order, data folder, dan proses pengguna tidak disentuh.
+- Tidak ada optimasi berulang, agen cloud, unduhan data besar, atau jalur order.
+- Banyak kode AI open-source tidak otomatis meningkatkan kecerdasan/performa
+  ATLAS. Yang dihitung adalah pemahaman ide, lisensi, audit, data/biaya yang
+  jujur, dan tidak ada jalur ke akun real.

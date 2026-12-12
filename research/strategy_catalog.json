@@ -138,7 +138,7 @@
           "F4_risk_cap": "RISK_CAP_PERCENT 0.5; OnInit menolak InpRiskPercent > 0.5; LotByRisk memverifikasi ulang risiko akhir."
         },
         "tests": {
-          "python_suite": "97 passed, 6 subtests setelah 9 tes regresi adaptasi",
+          "python_suite": "106 passed, 6 subtests setelah 9 tes regresi adaptasi",
           "mql5_execution": "not_run",
           "note": "Tes statis MQL5 + model Python; bukan eksekusi MQL5."
         },
