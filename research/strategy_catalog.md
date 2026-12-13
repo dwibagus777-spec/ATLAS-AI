@@ -3,7 +3,7 @@
 Catatan: untuk skrining 28 repo AI/ML/MT5 yang diperluas, lihat
 `research/ai_strategy_survey.md` dan `research/ai_strategy_catalog.json`.
 File ini tetap katalog MQL5 dua kandidat (Kestrel/Geraked) dan status tesnya
-telah diperbarui ke 106 tes lolos.
+telah diperbarui ke 112 tes lolos.
 
 Tanggal audit: 2026-12-12
 Auditor: Hermes (audit lokal read-only; kode eksternal tidak dijalankan)
@@ -66,7 +66,7 @@ strategi tervalidasi, bukan janji profit, dan bukan siap live.
   - F3: `#property tester_only` dan `OnInit` menolak kecuali `MQLInfoInteger(MQL_TESTER) == 1`.
   - F4: `RISK_CAP_PERCENT` 0,5; `OnInit` menolak `InpRiskPercent > 0,5`; verifikasi ulang risiko akhir.
   - SL 2xATR dan TP 2R eksplisit; satu posisi per simbol+magic; tanpa grid/martingale/recovery/averaging/tambahan posisi.
-- Status adaptasi: **adapted**. Tes: 9 regresi (statis MQL5 + model Python), total 106 lolos. MQL5 belum dieksekusi.
+- Status adaptasi: **adapted**. Tes: 9 regresi (statis MQL5 + model Python), total 112 lolos. MQL5 belum dieksekusi.
 - Kompilasi: `not_verified` (tanpa lingkungan terisolasi; MetaEditor /compile menuntut sumber di data folder terminal yang tidak boleh disentuh). Backtest: `not_run` (runner belum siap). Tidak ada `.ex5`/laporan.
 - Kewajiban lisensi: pertahankan notice hak cipta dan teks permission MIT pada salinan/adaptasi yang material.
 

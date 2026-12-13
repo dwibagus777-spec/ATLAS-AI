@@ -17,7 +17,7 @@ live/akun demo atau real.
 ## 1. Status dan batasan
 
 - Dibuat dan diuji di folder `C:\ATLAS AI`.
-- 106 tes unit/integrasi lolos (`.venv/Scripts/python.exe -m pytest -q`).
+- 112 tes unit/integrasi lolos (`.venv/Scripts/python.exe -m pytest -q`).
 - Strategy Lab / Backtest sekarang punya runner terisolasi, parser laporan HTML,
   penyimpanan SQLite, dan pembatalan PID. Namun mulai saat ini **tertanpa
   prasyarat isolasi/kompilasi/verifikasi launch**, sehingga tombol Mulai tidak
@@ -263,7 +263,7 @@ jaminan read-only (AST + proxy), serta Strategy Lab: pemindaian EA,
   JavaScript halaman, dan katalog riset (validasi lisensi/risiko, penolakan
   tanpa bukti backtest untuk status "tested", dan endpoint read-only `/api/lab/research`).
 
-Hasil saat pengerjaan: **106 tes lolos** (termasuk 7 tes baru untuk katalog AI 28 repo, split kronologis, no-lookahead, no-test-leakage, pencatatan metadata/biaya, dan pemblokiran jalur order).
+Hasil saat pengerjaan: **112 tes lolos** (termasuk 7 tes katalog AI/prototipe dan 6 tes batas tahap: tiga tahap, DEMO_FORWARD/default off, akun demo, risiko/SL/logging, stop tanpa penutupan otomatis, dan blokir jalur order).
 
 ---
 
@@ -342,10 +342,13 @@ atlas/dashboard.py         HTTP loopback + halaman/API (termasuk /lab dan /lab/r
 atlas/strategy_lab.py      inspeksi EA/aturan, validasi, parser laporan, status blokir
 atlas/backtest_runner.py   runner terisolasi, log file, SQLite, PID, laporan unik
 atlas/research_catalog.py  baca/validasi katalog riset read-only (tanpa order)
-tests/                     106 tes unit/integrasi
+tests/                     112 tes unit/integrasi
 tests/test_ai_research.py   7 tes katalog AI 28 repo, split/no-lookahead/no-leakage/metadata/no order
 research/ai_strategy_catalog.json + .md  skriniring 28 repo AI/ML/MT5 (read-only, diabaikan upstream clones)
 research/ai_prototype/      prototipe riset offline (logistic vs EMA/no-trade; tanpa order) + output diabaikan Git
+docs/testing_phases.md       addendum prompt: batas backtest vs demo forward
+docs/demo_forward_testing_design.md  rancangan demo (belum diimplementasikan)
+tests/test_testing_phases.py 6 tes batas tahap, order path, guard EA, status
 pytest.ini                  batasi pytest ke tests/ (tidak mengklaim test repo upstream)
 tests/test_strategy_lab.py 12 tes modul Strategy Lab + parser/validasi
 tests/test_dashboard_lab.py 3 tes dashboard Strategy Lab
@@ -419,7 +422,7 @@ cache. Folder `skills/` yang ada sebelumnya dibiarkan utuh.
   terminal, memulai proses, memanggil order, atau menyimpan kredensial.
 - Tes: 12 tes modul + 3 tes dashboard + tes runner (blokir/PID/cleanup/parser/storage) +
   tes safety statis + 9 tes regresi adaptasi Kestrel + 7 tes riset AI/prototipe;
-  total 106 tes lolos.
+  total 112 tes lolos.
 
 ### 14.3 Cara membuka
 
@@ -467,7 +470,7 @@ terminal utama/login/data folder dan jangan memakai EA grid eksternal.
 
 ### 14.5 Validasi dan hasil
 
-- 106 tes lolos, termasuk pemindaian EA, manifest lengkap/tidak lengkap,
+- 112 tes lolos, termasuk pemindaian EA, manifest lengkap/tidak lengkap,
   validasi konfigurasi, runner terisolasi/block sebelum `Popen`, blokir job
   ganda, pembatalan hanya PID aplikasi, parser laporan HTML yang tidak menebak
   metrik, tes safety statis (guard tester/manifest/tanpa grid), katalog riset
@@ -530,7 +533,7 @@ terminal utama/login/data folder dan jangan memakai EA grid eksternal.
   0,5% di kode dan manifest (`RISK_CAP_PERCENT`, `InpRiskPercent > cap` ditolak).
   SL 2xATR dan TP 2R eksplisit; satu posisi per simbol+magic; tanpa grid/
   martingale/recovery/averaging/tambahan posisi.
-- Tes: 9 tes regresi baru (statis MQL5 + model Python) dan total 106 lolos.
+- Tes: 9 tes regresi baru (statis MQL5 + model Python) dan total 112 lolos.
   Ini **bukan** bukti kompilasi atau backtest MQL5; MQL5 belum dieksekusi.
 - Kompilasi: `not_verified` (lingkungan terisolasi tidak ada; MetaEditor
   /compile menuntut sumber di dalam data folder terminal yang tidak boleh
@@ -598,7 +601,7 @@ ke repo publik. Bintang/README bukan bukti profit.
 - `tests/test_ai_research.py` berisi 7 tes: konsistensi katalog/lisensi/keputusan,
   split kronologis, no-lookahead, no test leakage, metadata biaya/limit tanpa
   order, pemblokiran jalur order, dan ketracker clone/biner/runtime.
-- Seluruh suite: **106 tes lolos** (6 subtest) dengan
+- Seluruh suite: **112 tes lolos** (6 subtest) dengan
   `.venv/Scripts/python.exe -m pytest -q`.
 - MQL5 **belum dikompilasi** dan MT5 Strategy Tester **belum dijalankan**; runner
   masih terblokir tanpa terminal/data isolasi, `.ex5`, dan verifikasi launch.
@@ -607,3 +610,39 @@ ke repo publik. Bintang/README bukan bukti profit.
 - Banyak kode AI open-source tidak otomatis meningkatkan kecerdasan/performa
   ATLAS. Yang dihitung adalah pemahaman ide, lisensi, audit, data/biaya yang
   jujur, dan tidak ada jalur ke akun real.
+
+---
+
+## 16. Tahap pengujian: backtest vs demo forward
+
+- Addendum prompt: `docs/testing_phases.md`. Rancangan demo terpisah:
+  `docs/demo_forward_testing_design.md`.
+- **Backtest historis** hanya boleh di Strategy Tester terisolasi dengan transaksi
+  virtual data historis; jangan mengirim order ke akun demo yang sedang login.
+  EA `ATLAS_EMA_Trend_Pullback_v0` dan `ATLAS_KestrelEmaCross_v0` tetap khusus
+  tester dengan guard `MQL_TESTER`/`#property tester_only`; jangan dilemahkan.
+- **Forward split MT5** (bila dipakai) tetap simulasi historis, bukan order demo.
+  “Forward test” di tester tidak boleh dicampur dengan Demo Forward Testing.
+- **Demo Forward Testing** adalah tahap terpisah, belum diaktifkan. Mode default
+  tetap mati/read-only; bila dikecualikan pemilik, wajib `DEMO_FORWARD` eksplisit
+  dan `AccountInfoInteger(ACCOUNT_TRADE_MODE) == ACCOUNT_TRADE_MODE_DEMO`.
+  Bila tipe akun tidak pasti/REAL, hentikan tanpa order. Gunakan modul/EA eksekusi
+  demo terpisah, bukan EA riset yang diubah menjadi live. Batas: 0,5% per transaksi
+  default (0,75% hanya bila eksplisit sebagai batas pilihan), open risk 1,5%, rugi
+  harian 2%, drawdown 8%; lewati bila lot minimum melampaui risiko; tanpa
+  martingale/grid tanpa batas/recovery/averaging; SL wajib; catat sinyal, risiko,
+  request, hasil, dan biaya; Stop/Emergency Stop tidak menutup posisi otomatis
+  kecuali pemilik memberi persetujuan terpisah. Tanpa jalur ke akun REAL.
+- **Status sekarang:** backtest belum dijalankan. Tidak ada `.ex5`, tidak ada
+  `.mt5-tester/terminal`/`data` isolasi, `ATLAS_RUNNER_LAUNCH_VERIFIED` belum
+  diset, dan tidak ada proses terminal. Runner tetap blokir. Demo: rancangan
+  saja; belum ada modul, tombol, konfigurasi, atau jalur order demo. Tidak ada
+  order demo/real dan terminal/akun/data utama tidak disentuh.
+- Demo hanya boleh dimulai setelah backtest ditinjau dan pemilik memberi izin
+  terpisah. Implementasi demo harus punya mode default off, pemeriksaan akun,
+  risk engine independen, logging lengkap, dan uji bahwa Stop/Emergency Stop
+  tidak menutup posisi otomatis. Jangan menyatakan “yakin profit”.
+- Tes: **112 lolos** (6 subtest), termasuk `tests/test_testing_phases.py` yang
+  menguji tiga tahap, `DEMO_FORWARD`/default off, pemeriksaan akun demo, batas
+  risiko/SL/logging, stop tanpa penutupan otomatis, dan tidak ada jalur order/
+  demo/real di kode aplikasi saat ini.
